@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", () => {
     const hamburgerBtn = document.getElementById("hamburger-btn");
     const mobileNav = document.getElementById("mobile-nav");
@@ -20,7 +21,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Close when clicking outside
         document.addEventListener("click", (e) => {
-            if (!mobileNav.contains(e.target) && !hamburgerBtn.contains(e.target) && mobileNav.classList.contains("open")) {
+            if (
+                !mobileNav.contains(e.target) &&
+                !hamburgerBtn.contains(e.target) &&
+                mobileNav.classList.contains("open")
+            ) {
                 mobileNav.classList.remove("open");
                 hamburgerBtn.classList.remove("open");
             }
@@ -28,45 +33,56 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Interactive Countdown
-    // Target date: June 25, 2026
-    const weddingDate = new Date(2026, 5, 25); // Month is 0-indexed, so 5 = June
+    // Wedding Date: January 03, 2027
+    const weddingDate = new Date(2027, 0, 3);
 
-    // Update the count down every 1 second
-    const x = setInterval(function () {
+    // Update countdown every 1 second
+    const updateCountdown = () => {
         // Compare calendar dates (ignore time of day)
         const now = new Date();
-        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const today = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate()
+        );
+
         const distance = weddingDate - today;
         const days = Math.round(distance / (1000 * 60 * 60 * 24));
 
-        // Update all elements with the 'countdown' class (for both desktop and mobile views)
+        // Update all countdown elements (desktop and mobile)
         const countdownElements = document.querySelectorAll(".countdown");
 
         countdownElements.forEach(el => {
-            if (distance >= 0) {
+            if (distance > 0) {
                 el.innerHTML = days + " DAYS TO GO!";
-            } else {
+            } else if (distance === 0) {
                 el.innerHTML = "TODAY IS THE DAY!";
+            } else {
+                el.innerHTML = "HAPPILY EVER AFTER BEGINS!";
             }
         });
+    };
 
-        if (distance < 0) {
-            clearInterval(x);
-        }
-    }, 1000);
+    // Run immediately and then update every second
+    updateCountdown();
+    const x = setInterval(updateCountdown, 1000);
+
+    // Stop updating after the wedding date
+    if (new Date() >= new Date(2027, 0, 4)) {
+        clearInterval(x);
+    }
 
     // Scroll Reveal Animation
-    const fadeElements = document.querySelectorAll('.fade-in');
+    const fadeElements = document.querySelectorAll(".fade-in");
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
+                entry.target.classList.add("visible");
                 observer.unobserve(entry.target);
             }
         });
     }, { threshold: 0.1 });
 
     fadeElements.forEach(el => observer.observe(el));
-
-
 });
